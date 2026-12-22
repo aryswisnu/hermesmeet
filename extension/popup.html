@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><title>Hermes Meet</title>
+  <style>
+    :root {
+      --bg: #000;
+      --text: #fff;
+      --muted: #9a9a9a;
+      --line: #fff;
+      --faint: #3a3a3a;
+      --serif: "Didot", "Bodoni 72", "Bodoni MT", Georgia, serif;
+      --sans: "Futura", "Futura PT", "Century Gothic", "Avenir Next", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; width: 340px; background: var(--bg); color: var(--text); font: 14px/1.5 var(--sans); }
+    [hidden] { display: none !important; }
+    header { display: flex; align-items: center; gap: 11px; padding: 16px 18px 14px; border-bottom: 1px solid var(--line); margin: 0 0 0; }
+    .logo { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); padding: 2px; flex: none; }
+    .logo img { width: 100%; height: 100%; display: block; border-radius: 50%; }
+    header b { flex: 1; font: 400 21px/1 var(--serif); letter-spacing: 0.5px; }
+    header b small { display: block; font: 500 9px var(--sans); letter-spacing: 3px; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; font: 500 10px var(--sans); letter-spacing: 2px; text-transform: uppercase; padding: 4px 9px; border: 1px solid var(--faint); color: var(--muted); }
+    .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; border: 1px solid currentColor; }
+    .pill.ready, .pill.saved, .pill.rec, .pill.paused { color: var(--text); border-color: var(--line); }
+    .pill.rec::before { background: currentColor; animation: blink 1.2s infinite; }
+    .pill.paused::before { border-radius: 0; width: 2px; border-width: 0 2px; height: 7px; }
+    .pill.saved::before { background: currentColor; }
+    @keyframes blink { 50% { opacity: 0.15; } }
+    main { padding: 16px 18px; display: grid; gap: 14px; }
+    h2 { margin: 0; font: 400 20px/1.2 var(--serif); }
+    p { margin: 0; }
+    .muted { color: var(--muted); font-size: 12.5px; }
+    .notice { padding: 10px 12px; font-size: 13px; border: 1px solid var(--line); border-left-width: 4px; overflow-wrap: anywhere; }
+    .notice.info { border-color: var(--faint); border-left-color: var(--line); }
+    .card { border: 1px solid var(--line); padding: 16px; display: grid; gap: 14px; }
+    .saved-head { display: flex; gap: 12px; align-items: flex-start; }
+    .check { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--text); color: var(--bg); display: grid; place-items: center; font-weight: 700; }
+    .field { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .field label, .label { font: 500 10px var(--sans); letter-spacing: 2.5px; text-transform: uppercase; color: var(--muted); }
+    select { appearance: none; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23fff' fill='none' stroke-width='1.4'/%3E%3C/svg%3E") no-repeat right 2px center; color: var(--text); font: 14px var(--sans); padding: 5px 22px 5px 2px; min-width: 170px; cursor: pointer; }
+    select option { background: #000; }
+    select:focus-visible, .btn:focus-visible { outline: 1px dashed var(--text); outline-offset: 3px; }
+    .consent { display: flex; gap: 10px; font-size: 12.5px; color: #cfcfcf; margin: 12px 2px; font-style: italic; font-family: var(--serif); font-size: 14px; }
+    .consent span { flex: none; font-style: normal; }
+    .btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; border: 1px solid var(--line); border-radius: 0; padding: 12px; font: 500 12px var(--sans); letter-spacing: 2.5px; text-transform: uppercase; cursor: pointer; text-decoration: none; background: transparent; color: var(--text); }
+    .btn:hover { background: #fff; color: #000; }
+    .btn.primary { background: var(--text); color: var(--bg); }
+    .btn.primary:hover { background: #d9d9d9; }
+    .btn.danger { background: var(--text); color: var(--bg); }
+    .btn.small { padding: 9px; font-size: 11px; }
+    .btn:disabled { opacity: 0.35; cursor: default; background: transparent; color: var(--text); }
+    .btn.primary:disabled { background: #555; color: #000; border-color: #555; opacity: 1; }
+    #saved:not([hidden]) ~ #setup .hint { display: none; }
+    .row { display: grid; grid-template-columns: 1fr 1.5fr; gap: 8px; }
+    .row .btn { letter-spacing: 1.5px; padding: 11px 6px; }
+    kbd { font: 500 11px var(--sans); letter-spacing: 1px; border: 1px solid var(--line); padding: 1px 6px; }
+    .hint { text-align: center; font-size: 12px; color: var(--muted); margin-top: 10px; }
+    .rec { display: flex; align-items: baseline; gap: 10px; }
+    .clock { font: 400 40px/1 var(--serif); letter-spacing: 1px; font-variant-numeric: lining-nums tabular-nums; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; margin: 0; border-top: 1px solid var(--faint); }
+    .stats div { padding: 10px 0 0; }
+    .stats div + div { border-left: 1px solid var(--faint); padding-left: 12px; }
+    .stats dt { font: 500 10px var(--sans); letter-spacing: 2.5px; text-transform: uppercase; color: var(--muted); }
+    .stats dd { margin: 2px 0 0; font: 400 18px var(--serif); }
+    .spinner { width: 20px; height: 20px; border-radius: 50%; border: 1px solid var(--faint); border-top-color: var(--text); animation: spin 0.9s linear infinite; flex: none; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .saving { display: flex; gap: 12px; align-items: center; }
+    .link { background: none; border: 0; padding: 0; color: var(--muted); font: 500 10px var(--sans); letter-spacing: 2.5px; text-transform: uppercase; cursor: pointer; justify-self: start; }
+    .link:hover, .link:focus-visible { color: var(--text); outline: none; text-decoration: underline; }
+    .week-head { display: flex; align-items: center; gap: 10px; }
+    .week-head div { flex: 1; text-align: center; }
+    .week-head .range { display: block; font: 400 18px/1.2 var(--serif); }
+    .nav { width: 30px; height: 30px; border: 1px solid var(--faint); background: transparent; color: var(--text); font: 16px var(--sans); cursor: pointer; }
+    .nav:hover:not(:disabled) { border-color: var(--line); }
+    .nav:disabled { opacity: 0.3; cursor: default; }
+    .list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--faint); max-height: 320px; overflow-y: auto; }
+    .list li { border-bottom: 1px solid var(--faint); }
+    .day { font: 500 10px var(--sans); letter-spacing: 2.5px; text-transform: uppercase; color: var(--muted); padding: 10px 0 2px; border-bottom: 0 !important; }
+    .meeting { display: grid; grid-template-columns: 42px 1fr auto; align-items: center; gap: 10px; width: 100%; padding: 9px 2px; background: none; border: 0; color: var(--text); text-align: left; font: 13px/1.3 var(--sans); cursor: pointer; }
+    .meeting:disabled { cursor: default; }
+    .meeting:hover:not(:disabled) { background: #111; }
+    .meeting:focus-visible { outline: 1px dashed var(--text); outline-offset: -2px; }
+    .meeting .t { color: var(--muted); font-variant-numeric: tabular-nums; }
+    .meeting .info { min-width: 0; display: grid; gap: 1px; }
+    .meeting .name { overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow-wrap: anywhere; }
+    .meeting .dur { color: var(--muted); font-size: 11px; }
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #4a4a4a; border-radius: 2px; }
+    ::-webkit-scrollbar-thumb:hover { background: #8a8a8a; }
+    .tag { font: 500 9px var(--sans); letter-spacing: 1.5px; text-transform: uppercase; padding: 3px 6px; border: 1px solid var(--faint); color: var(--muted); }
+    .tag.ready { border-color: var(--line); color: var(--text); }
+    .back { justify-self: start; }
+    .sum { max-height: 300px; overflow-y: auto; font-size: 13px; line-height: 1.45; display: grid; gap: 6px; }
+    .sum h3 { margin: 8px 0 0; font: 500 10px var(--sans); letter-spacing: 2.5px; text-transform: uppercase; color: var(--muted); }
+    .sum h3:first-child { margin-top: 0; }
+    .sum ul, .sum ol { margin: 0; padding-left: 18px; display: grid; gap: 4px; }
+    .sum strong { font-weight: 600; color: var(--text); }
+    .sum table { border-collapse: collapse; width: 100%; font-size: 12px; line-height: 1.35; }
+    .sum th { font: 500 9px var(--sans); letter-spacing: 2px; text-transform: uppercase; color: var(--muted); text-align: left; padding: 0 8px 4px 0; }
+    .sum td { border-top: 1px solid var(--faint); padding: 5px 8px 5px 0; vertical-align: top; }
+    .sum td:first-child { width: 34%; }
+    .pending { display: flex; gap: 12px; align-items: center; }
+    footer { margin: 0 18px; padding: 12px 0 14px; border-top: 1px solid var(--faint); font: 500 9px var(--sans); letter-spacing: 2.5px; text-transform: uppercase; color: var(--muted); text-align: center; }
+  </style>
+  <header>
+    <span class="logo"><img src="icons/hermes-128.png" alt="" /></span>
+    <b>Hermes Meet<small>Notes</small></b>
+    <span id="pill" class="pill">Idle</span>
+  </header>
+  <main>
+    <div id="status" class="notice" role="status" hidden></div>
+
+    <section id="saved" class="card" hidden>
+      <div class="saved-head">
+        <span class="check">✓</span>
+        <div>
+          <h2 id="savedTitle">Meeting notes</h2>
+          <p class="muted" id="savedMeta"></p>
+        </div>
+      </div>
+      <button id="savedSummary" class="btn primary small">Summary</button>
+      <a id="openNote" class="btn small" hidden>Open in Obsidian ↗</a>
+    </section>
+
+    <section id="week" class="card" hidden>
+      <div class="week-head">
+        <button id="prevWeek" class="nav" aria-label="Previous week">‹</button>
+        <div><span class="label" id="weekLabel">This week</span><span class="range" id="weekRange"></span></div>
+        <button id="nextWeek" class="nav" aria-label="Next week">›</button>
+      </div>
+      <ol id="weekList" class="list"></ol>
+      <p id="weekEmpty" class="muted" hidden>No meetings recorded this week.</p>
+    </section>
+
+    <section id="summary" hidden>
+      <div class="card">
+        <button id="back" class="link back">‹ Back</button>
+        <div>
+          <h2 id="sumTitle"></h2>
+          <p class="muted" id="sumMeta"></p>
+        </div>
+        <div id="sumBody" class="sum"></div>
+        <div id="sumPending" class="pending" hidden>
+          <span class="spinner"></span>
+          <p class="muted">Writing the summary. It usually takes about a minute and appears here on its own.</p>
+        </div>
+        <button id="copy" class="btn primary" hidden>Copy to clipboard</button>
+        <a id="sumOpen" class="btn small">Open in Obsidian ↗</a>
+      </div>
+    </section>
+
+    <section id="setup" hidden>
+      <div class="card">
+        <div class="field">
+          <label for="mic">Audio</label>
+          <select id="mic">
+            <option value="tab">Meet tab only</option>
+            <option value="both">Meet tab + my mic</option>
+          </select>
+        </div>
+        <button id="perm" class="btn small" hidden>Allow microphone access</button>
+        <div class="field">
+          <label for="lang">Language</label>
+          <select id="lang">
+            <option value="auto">Auto</option>
+            <option value="en">English</option>
+            <option value="id">Indonesian</option>
+          </select>
+        </div>
+      </div>
+      <div class="consent">
+        <span>§</span>
+        <p>Hermes does not notify anyone. Ask everyone before you start. Speaker names come from Meet captions.</p>
+      </div>
+      <button id="start" class="btn primary" disabled>Confirm consent and start</button>
+      <p class="hint" id="keyHint" hidden>Or press <kbd id="key"></kbd> to start with these settings.</p>
+    </section>
+
+    <button id="weekLink" class="link" hidden>This week's meetings ›</button>
+
+    <section id="live" class="card" hidden>
+      <div class="rec">
+        <span id="clock" class="clock">00:00</span>
+        <span class="label">Elapsed</span>
+      </div>
+      <dl class="stats">
+        <div><dt>Lines</dt><dd id="lines">0</dd></div>
+        <div><dt>Your mic</dt><dd id="micState">Not recorded</dd></div>
+      </dl>
+      <p class="muted">Pause for private talk. Meet mute detection can lag.</p>
+      <div class="row">
+        <button id="pause" class="btn">Pause</button>
+        <button id="end" class="btn danger">Stop and save</button>
+      </div>
+    </section>
+
+    <section id="finishing" class="card" hidden>
+      <div class="saving">
+        <span class="spinner"></span>
+        <div>
+          <h2>Saving the note</h2>
+          <p class="muted">Transcribing the last few seconds.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>Private · Local · Obsidian</footer>
+  <script src="popup.js"></script>
+</html>

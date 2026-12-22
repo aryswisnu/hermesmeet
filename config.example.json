@@ -1,0 +1,14 @@
+{
+  "vault": "~/Documents/ObsidianVault",
+  "vault_name": "ObsidianVault",
+  "notes_folder": "Meetings",
+  "owner": "",
+  "role": "",
+  "org": "",
+  "remote": "",
+  "remote_key": "~/.ssh/id_ed25519",
+  "remote_python": "/opt/homebrew/bin/python3",
+  "remote_script": "HermesMeet/notes_remote.py",
+  "mirror": "",
+  "claude": "~/.local/bin/claude"
+}

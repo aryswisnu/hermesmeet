@@ -1,0 +1,15 @@
+# Whisper model (141 MB): download separately, see README.
+*.bin
+# Your machine-specific settings. Copy config.example.json to config.json.
+config.json
+# Runtime logs and state.
+run/
+# Local working notes.
+tasks/
+# Meeting notes and audio must never be committed.
+*.md.tmp
+*.wav
+Meetings/
+.DS_Store
+node_modules/
+__pycache__/

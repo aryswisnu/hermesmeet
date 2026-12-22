@@ -1,0 +1,64 @@
+{
+  "manifest_version": 3,
+  "minimum_chrome_version": "116",
+  "name": "Hermes Meet",
+  "version": "0.1.0",
+  "description": "Consent-first Google Meet transcripts in a private local Markdown folder.",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmXfSSJBZbz/qD3M2YGT+aeJu6ncjDNp0wmkMU7Pvozrvtz+fk01Y6+UCEPP7WZuZc0VuxykRoEBvMTOOlCnC13EfIxdGUz+Nt1yXPuHeTdGf0ZwxDta4tAj3htTjg1OeBy8IrTX+VAnxdSPaTU33S4FvO4no2dnaiFggDpPun4i/Ja/sfHXntZqBe/1GsjGhto2OrE0+0xGqd+LNDgFTUDvITPyYgJYd119yAE3myfqngyXnsAedWgCCy/SUdz7wMHN5vnGVB5aJC4WHdHTJtqsgo1aDPkB1+jcy5+BCTl2tEcys3sdituFMkXp3rjw+j9ROHErJxeyDzS88M10evQIDAQAB",
+  "host_permissions": [
+    "https://meet.google.com/*"
+  ],
+  "permissions": [
+    "tabCapture",
+    "activeTab",
+    "offscreen",
+    "nativeMessaging",
+    "storage"
+  ],
+  "commands": {
+    "confirm-start": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+Y",
+        "mac": "Command+Shift+Y"
+      },
+      "description": "Confirm everyone agreed and start transcription"
+    }
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Hermes Meet",
+    "default_icon": {
+      "16": "icons/hermes-16.png",
+      "32": "icons/hermes-32.png"
+    }
+  },
+  "background": {
+    "service_worker": "worker.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://meet.google.com/*"
+      ],
+      "js": [
+        "meet.js"
+      ]
+    }
+  ],
+  "icons": {
+    "16": "icons/hermes-16.png",
+    "32": "icons/hermes-32.png",
+    "48": "icons/hermes-48.png",
+    "128": "icons/hermes-128.png"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "icons/hermes-48.png"
+      ],
+      "matches": [
+        "https://meet.google.com/*"
+      ]
+    }
+  ]
+}
